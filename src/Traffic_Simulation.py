@@ -7,7 +7,7 @@ CROSSROAD_TIMER = 45
 CROSSROAD_REPEATS = sim_length/CROSSROAD_TIMER
 T_JUNCTION_TIMER = 30
 T_JUNCTION_REPEATS = sim_length/T_JUNCTION_TIMER
-        
+
 default_light_schedule = {}
 for i in intersections:
     for j in intersections[i]["LANES"]:
@@ -32,7 +32,7 @@ for i in intersections:
                                               +[0]*(T_JUNCTION_TIMER))\
                                               *int((T_JUNCTION_REPEATS)/3)    
 
-def simulation(light_sequence, vehicles_input, routes, neighbour_map):
+def simulation(light_schedule, vehicles_input, routes, neighbour_map):
     # Initialise intersection cells to be 0
     # so intersections can be reused
     for i in intersections:
@@ -67,7 +67,7 @@ def simulation(light_sequence, vehicles_input, routes, neighbour_map):
         # Traffic Light change logic - green if 1, red if 0
         for i in intersections:
             for j in intersections[i]["LANES"]:
-                if light_sequence[(i,j)][t] == 1:
+                if light_schedule[(i,j)][t] == 1:
                     intersections[i]["LANES"][j]["COLOUR"] = "GREEN"  
                 else:
                     intersections[i]["LANES"][j]["COLOUR"] = "RED"  

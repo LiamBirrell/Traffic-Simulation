@@ -12,9 +12,12 @@ entry_weights_check = sum(entry_lane_weights.values())
 exit_weights_check = {(i): sum(exit_lane_weights[i].values())
                         for i in exit_lane_weights}
 
-if entry_weights_check != 1:
-    raise ValueError("Values in entry_lane_weights do not sum to 1\n"\
-                      f"\t\t\tTotal summation is {round(entry_weights_check,9)}")
+# if entry_weights_check != 1:
+#     raise ValueError("Values in entry_lane_weights do not sum to 1\n"\
+#                       f"\t\t\tTotal summation is {round(entry_weights_check,9)}")
+if not np.isclose(entry_weights_check, 1.0):
+    raise ValueError(
+        f"Values in entry_lane_weights do not sum to 1\n\t\t\tTotal summation is {entry_weights_check}")
      
 if sum(exit_weights_check.values()) != len(exit_weights_check):
     for i in exit_weights_check:

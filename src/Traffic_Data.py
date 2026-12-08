@@ -71,7 +71,6 @@ exit_lane_weights = {
                         "INT4_EB_LANE_2_EXT": 0.45,
                         },
     ("INT1","NB_LANE_2"):{"INT4_EB_LANE_2_EXT": 1,
-                          # "INT4_WB_LANE_1_EXT": 0.5,
                                 },
     ("INT1","EB_LANE_1"):{"INT1_EB_LANE_1_EXT": 0.05,
                         "INT2_WB_LANE_1_EXT": 0.075,
@@ -110,10 +109,6 @@ exit_lane_weights = {
     ("INT4","EB_LANE_1"):{"INT4_EB_LANE_1_EXT": 1
                          },
     ("INT4","EB_LANE_2"):{"INT4_EB_LANE_2_EXT": 0.2,
-                        # "INT3_EB_LANE_1_EXT": 0.1,
-                        # "INT2_EB_LANE_1_EXT": 0.1,
-                        # "INT1_EB_LANE_1_EXT": 0.4,
-                        # "INT1_SB_LANE_1_EXT": 0.4,
                         "INT1_SB_LANE_2_EXT": 0.8,
                         },
     ("INT4","WB_LANE_1"):{"INT4_WB_LANE_1_EXT": 0.2,
@@ -180,3 +175,39 @@ connections = {
     ("INT4", "WB_LANE_1"):[("INT3", "SB_LANE_1"), ("INT4_WB_LANE_1_EXT")],
     ("INT4", "WB_LANE_2"):[("INT4_WB_LANE_2_EXT")],    
     }
+    
+    
+phases = ["INT1_NS", "INT1_EW", "INT2_NS", "INT2_EW", "INT3_NS", "INT3_EW", 
+          "INT4_NB", "INT4_EB", "INT4_WB"]
+
+incompatible_phases = {"INT1_NS": ["INT1_EW"],
+                       "INT2_NS": ["INT2_EW"],
+                       "INT3_NS": ["INT3_EW"],
+                       "INT4_NB": ["INT4_EB", "INT4_WB"],
+                       "INT4_EB": ["INT4_WB"]}
+
+phase_to_lane = {"INT1_NS": [("INT1", "NB_LANE_1"), ("INT1", "NB_LANE_2"),
+                             ("INT1", "SB_LANE_1"), ("INT1", "SB_LANE_2")],
+                 "INT1_EW": [("INT1", "EB_LANE_1"), ("INT1", "EB_LANE_2"),
+                             ("INT1", "WB_LANE_1"), ("INT1", "WB_LANE_2")],
+                  
+                 "INT2_NS": [("INT2", "NB_LANE_1"), ("INT2", "NB_LANE_2"),
+                             ("INT2", "SB_LANE_1"), ("INT2", "SB_LANE_2")],
+                 "INT2_EW": [("INT2", "EB_LANE_1"), ("INT2", "WB_LANE_1")],
+                  
+                 "INT3_NS": [("INT3", "NB_LANE_1"), ("INT3", "NB_LANE_2"),
+                             ("INT3", "SB_LANE_1"), ("INT3", "SB_LANE_2")],
+                 "INT3_EW": [("INT3", "EB_LANE_1"), ("INT3", "WB_LANE_1")],
+                  
+                 "INT4_NB": [("INT4", "NB_LANE_1"), ("INT4", "NB_LANE_2")],
+                 "INT4_EB": [("INT4", "EB_LANE_1"), ("INT4", "EB_LANE_2")], 
+                 "INT4_WB": [("INT4", "WB_LANE_1"), ("INT4", "WB_LANE_2")]
+                 }
+
+intersection_groups = {"INT1": ["INT1_NS", "INT1_EW"],
+                       "INT2": ["INT2_NS", "INT2_EW"],
+                       "INT3": ["INT3_NS", "INT3_EW"],
+                       "INT4": ["INT4_NB", "INT4_EB", "INT4_WB"]
+                       }
+
+lane_to_phase = {lane: phase for phase, lanes in phase_to_lane.items() for lane in lanes}
