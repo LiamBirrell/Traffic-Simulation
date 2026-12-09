@@ -2,12 +2,12 @@ from Traffic_Generation import *
 import random
 import numpy as np
 
-quartile_length = sim_length/6
+quartile_length = sim_length//6
 setting = ["GREEN", "RED"]
 
 def rnd_light_sequence():
     x = random.randint(20, 90)
-    array = np.ones(x)
+    array = np.ones(x, dtype=int)
     return array
 
 def section_generator_CROSSROAD(phase, setting):
