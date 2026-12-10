@@ -5,12 +5,12 @@ import numpy as np
 quartile_length = sim_length//6
 setting = ["GREEN", "RED"]
 
-def rnd_light_sequence():
-    x = random.randint(20, 90)
+def rnd_light_sequence(lb, ub):
+    x = random.randint(lb, ub)
     array = np.ones(x, dtype=int)
-    return array
+    return array, x
 
-def section_generator_CROSSROAD(phase, setting):
+def section_generator_CROSSROAD(phase, setting, lb, ub):
     intersection = phase_to_lane[phase][0][0]
     intersection_type = intersections[intersection]["INTERSECTION_TYPE"]
     intersection_length = len(incompatible_phases[phase])
@@ -18,10 +18,10 @@ def section_generator_CROSSROAD(phase, setting):
         raise ValueError("Incorrect intersection. Must be Crossroad.")
     
     if setting == "GREEN":
-        y = rnd_light_sequence()
+        y, x = rnd_light_sequence(lb, ub)
         z = np.zeros_like(y)
     elif setting == "RED": 
-        z = rnd_light_sequence()
+        z, x = rnd_light_sequence(lb, ub)
         y = np.zeros_like(z)
     else: raise ValueError("Incompatible Setting Detected. Must be GREEN or RED")
     
@@ -34,11 +34,12 @@ def section_generator_CROSSROAD(phase, setting):
     for j in phase_to_lane[inc_phase]:
         schedule[j] = []
         schedule[j].append(z)
-            
-    return schedule
+        
+    len_section = x        
+    return schedule, len_section
 
 
-def section_generator_TJUNCTION(phase, settings):
+def section_generator_TJUNCTION(phase, settings, lb, ub):
     setting_1, setting_2 = settings
     intersection = phase_to_lane[phase][0][0]
     intersection_type = intersections[intersection]["INTERSECTION_TYPE"]
@@ -58,7 +59,7 @@ def section_generator_TJUNCTION(phase, settings):
     
     schedule = {}       
     
-    y = rnd_light_sequence()
+    y, x = rnd_light_sequence(lb, ub)
     z = np.zeros_like(y)    
     
     if setting_1 == "GREEN":
@@ -94,12 +95,49 @@ def section_generator_TJUNCTION(phase, settings):
             schedule[k] = []
             schedule[k].append(y) 
     
-    return schedule
+    len_section = x        
+    return schedule, len_section
 
-def quartile_phase(phase, quartile_length):
+def quartile_phase_CROSSROAD(phase, quartile_length, lb, ub):
     quartile_schedule_phase = {}
+    y = random.choice(["GREEN", "RED"])
     
+    i = 0
+    for phase_lane in phase_to_lane[phase]:
+        quartile_schedule_phase[phase_lane] = []
+    inc_phase = incompatible_phases[phase][0]
     
+    for inc_phase_lane in phase_to_lane[inc_phase]:
+        quartile_schedule_phase[inc_phase_lane] = []
     
-    return quartile_schedule
+    while i < quartile_length: 
+        remaining_length = quartile_length - i 
+        if remaining_length <= ub:
+            lb_new = remaining_length
+            ub_new = remaining_length
+            
+        else:
+            lb_new = lb
+            ub_new = min(ub, remaining_length - lb)
+            
+        if i == 0:
+            schedule, len_section = section_generator_CROSSROAD(phase, y, lb_new, ub_new)
+            y_prev = y
+            
+        else:
+            if y_prev == "GREEN":
+                y_new = "RED"
+            else: y_new = "GREEN"
+            
+            schedule, len_section = section_generator_CROSSROAD(phase, y_new, lb_new, ub_new)
+            y_prev = y_new
+        
+        for lane in schedule.keys():
+            quartile_schedule_phase[lane].extend(schedule[lane])
+        i += len_section
+         
+    for lane in quartile_schedule_phase:
+        quartile_schedule_phase[lane] = np.concatenate(quartile_schedule_phase[lane])
+ 
+    return quartile_schedule_phase
     
