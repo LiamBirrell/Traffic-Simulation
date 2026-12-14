@@ -39,8 +39,8 @@ def section_generator_CROSSROAD(phase, setting, lb, ub):
     return schedule, len_section
 
 
-def section_generator_TJUNCTION(phase, settings, lb, ub):
-    setting_1, setting_2 = settings
+def section_generator_TJUNCTION(phase, setting, lb, ub):
+    setting_1, setting_2 = setting
     intersection = phase_to_lane[phase][0][0]
     intersection_type = intersections[intersection]["INTERSECTION_TYPE"]
     intersection_length = len(incompatible_phases[phase])
@@ -98,9 +98,9 @@ def section_generator_TJUNCTION(phase, settings, lb, ub):
     len_section = x        
     return schedule, len_section
 
-def quartile_phase_CROSSROAD(phase, quartile_length, lb, ub):
+def quartile_phase_CROSSROAD(phase, setting, quartile_length, lb, ub):
     quartile_schedule_phase = {}
-    y = random.choice(["GREEN", "RED"])
+    y = setting
     
     i = 0
     for phase_lane in phase_to_lane[phase]:
@@ -140,4 +140,50 @@ def quartile_phase_CROSSROAD(phase, quartile_length, lb, ub):
         quartile_schedule_phase[lane] = np.concatenate(quartile_schedule_phase[lane])
  
     return quartile_schedule_phase
+
+
+
+def quartile_phase_TJUNCTION(phase, setting, quartile_length, lb, ub):
+    quartile_schedule_phase = {}
+    y = setting
+    
+    intersection = phase_to_lane[phase][0][0]
+    for p in intersection_groups[intersection]:
+        for lane in phase_to_lane[p]:
+            quartile_schedule_phase[lane] = []    
+    
+    i = 0
+    while i < quartile_length: 
+        remaining_length = quartile_length - i 
+        if remaining_length <= ub:
+            lb_new = remaining_length
+            ub_new = remaining_length
+            
+        else:
+            lb_new = lb
+            ub_new = min(ub, remaining_length - lb)
+            
+        if i == 0:
+            schedule, len_section = section_generator_TJUNCTION(phase, y, lb_new, ub_new)
+            y_prev = y
+            
+        else:
+            if y_prev == ['GREEN', 'RED']:
+                y_new = ['RED', 'GREEN']
+            elif y_prev == ['RED', 'GREEN']:
+                y_new = ['RED', 'RED']
+            else: y_new = ['GREEN', 'RED']
+            
+            schedule, len_section = section_generator_TJUNCTION(phase, y_new, lb_new, ub_new)
+            y_prev = y_new
+        
+        for lane in schedule.keys():
+            quartile_schedule_phase[lane].extend(schedule[lane])
+        i += len_section
+         
+    for lane in quartile_schedule_phase:
+        quartile_schedule_phase[lane] = np.concatenate(quartile_schedule_phase[lane])
+ 
+    return quartile_schedule_phase
+    
     
